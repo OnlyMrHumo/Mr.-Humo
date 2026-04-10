@@ -1323,5 +1323,13 @@ function showToast(msg){
   setTimeout(()=>t.classList.remove('show'),2600);
 }
 </script>
+   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const { createClient } = supabase
+  const client = createClient(
+    'https://jyvzpkuknzapmgkpzpgx.supabase.co',
+    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp5dnpwa3VrbnphcG1na3B6cGd4Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc3NTg1NDE5MCwiZXhwIjoyMDkxNDMwMTkwfQ.WSUF_rB7jqqQS2_tCsVCO27h-JlC9X-UfSlQ2ksSTP4'
+  )
+</script>
 </body>
 </html>
