@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Mr.Humo★ — Club</title>
+<meta name="theme-color" content="#002DFF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,600;1,700;1,800;1,900&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════
+   DESIGN SYSTEM
+═══════════════════════════════════════ */
+:root{
+  --blue:#002DFF;--blue2:#1744FF;--blue3:#001ACC;
+  --yellow:#FFEB3B;--yellow2:#FFD600;
+  --pink:#FF367A;--pink2:#CC1A5A;
+  --green:#00E676;--green2:#00B050;
+  --dark:#08080F;--card:#10101A;--card2:#161624;
+  --cream:#F2EFE6;--dim:rgba(242,239,230,0.42);
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);
+  --accent:var(--blue);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;}
+body{background:var(--dark);color:var(--cream);font-family:'Be Vietnam Pro',sans-serif;overscroll-behavior:none;}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");opacity:.3;}
+
+/* ═══════════════════════════════════════
+   SCREEN SYSTEM — full-height layers
+═══════════════════════════════════════ */
+.screen{position:fixed;inset:0;z-index:10;display:none;flex-direction:column;}
+.screen.active{display:flex;}
+
+/* ═══════════════════════════════════════
+   ① GATE SCREEN
+═══════════════════════════════════════ */
+#s-gate{
+  background:var(--blue);z-index:200;
+  align-items:center;justify-content:center;
+  padding:32px 24px 48px;
+  transition:transform .7s cubic-bezier(.77,0,.18,1);
+}
+#s-gate.exit{transform:translateY(-100%);}
+#s-gate.active{display:flex;}
+
+.g-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:42px 42px;pointer-events:none;}
+.g-spot{position:absolute;top:42%;left:50%;transform:translate(-50%,-50%);width:560px;height:560px;background:radial-gradient(circle,rgba(255,255,255,.15) 0%,transparent 65%);pointer-events:none;}
+.g-logo{position:relative;z-index:1;text-align:center;margin-bottom:6px;}
+.g-mr{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-style:italic;font-size:16px;color:rgba(255,255,255,.5);display:block;margin-bottom:-6px;}
+.g-humo{font-family:'Plus Jakarta Sans',sans-serif;font-weight:900;font-style:italic;font-size:clamp(60px,17vw,88px);color:#fff;line-height:1;letter-spacing:-4px;}
+.g-star{color:var(--yellow);display:inline-block;animation:starSpin 2.5s ease-in-out infinite;}
+@keyframes starSpin{0%,100%{transform:rotate(0)scale(1)}50%{transform:rotate(14deg)scale(1.22)}}
+.g-tagline{font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:rgba(255,255,255,.38);margin:10px 0 32px;position:relative;z-index:1;}
+
+.g-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:360px;position:relative;z-index:1;margin-bottom:16px;}
+.gcard{background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.14);padding:20px 15px;cursor:pointer;border-radius:2px;transition:all .2s;-webkit-user-select:none;user-select:none;}
+.gcard:active{transform:scale(.96);background:rgba(0,0,0,.38);}
+.gcard.may{border-color:rgba(255,235,59,.4);}
+.gc-tag{font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.38);margin-bottom:5px;}
+.gc-title{font-family:'Plus Jakarta Sans',sans-serif;font-weight:900;font-style:italic;font-size:22px;color:#fff;margin-bottom:3px;}
+.gcard.may .gc-title{color:var(--yellow);}
+.gc-sub{font-size:10px;color:rgba(255,255,255,.4);line-height:1.4;}
+
+.g-ops-btn{position:relative;z-index:1;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.45);font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-style:italic;font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:10px 24px;border-radius:1px;cursor:pointer;transition:all .2s;}
+.g-ops-btn:hover{border-color:rgba(255,255,255,.25);color:rgba(255,255,255,.7);}
+
+/* ═══════════════════════════════════════
+   PIN SHEET
+═══════════════════════════════════════ */
+.pin-overlay{position:fixed;inset:0;z-index:300;display:none;align-items:flex-end;}
+.pin-overlay.open{display:flex;}
+.pin-ov-bg{position:absolute;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(6px);}
+.pin-box{position:relative;z-index:1;width:100%;background:var(--card);border-top:2px solid;padding:26px 22px 46px;animation:slideUp .32s cubic-bezier(.4,0,.2,1);}
+.pin-box.mayoreo{border-color:var(--yellow);}
+.pin-box.admin{border-color:var(--yellow);}
+.pin-box.repartidor{border-color:var(--green);}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.pin-x{position:absolute;top:13px;right:16px;background:none;border:none;color:var(--dim);font-size:20px;cursor:pointer;}
+.pin-title{font-family:'Plus Jakarta Sans',sans-serif;font-weight:900;font-style:italic;font-size:22px;margin-bottom:3px;}
+.pin-title.yellow{color:var(--yellow);}
+.pin-title.green{color:var(--green);}
+.pin-sub{font-size:11px;color:var(--dim);margin-bottom:18px;}
+.pin-field{width:100%;background:var(--card2);border:1px solid var(--border2);color:var(--cream);font-family:'Be Vietnam Pro',sans-serif;font-size:16px;letter-spacing:.2em;padding:13px 14px;outline:none;border-radius:1px;margin-bottom:10px;transition:border .2s;}
+.pin-field:focus{border-color:var(--yellow);}
+.pin-field.green-focus:focus{border-color:var(--green);}
+.pin-cta{width:100%;font-family:'Plus Jakarta Sans',sans-serif;font-weight:900;font-style:italic;font-size:14px;letter-spacing:.08em;text-transform:uppercase;padding:15px;border:none;cursor:pointer;border-radius:1px;transition:all .18s;}
+.pin-cta.yellow{background:var(--yellow);color:#000;}
+.pin-cta.green{background:var(--green);color:#000;}
+.pin-cta:active{transform:scale(.98);}
+.pin-err{color:var(--pink);font-size:11px;margin-top:8px;display:none;text-align:center;font-weight:600;}
+
+/* OPS CHOOSER */
+.ops-chooser{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;}
+.ops-card{background:var(--card2);border:1px solid var(--border2);padding:14px 16px;cursor:pointer;border-radius:2px;transition:all .2s;display:flex;align-items:center;gap:12px;}
+.ops-card:hover{border-color:var(--border2);}
+.ops-card.admin-c{border-color:rgba(255,235,59,.25);}
+.ops-card.admin-c:hover{background:rgba(255,235,59,.05);}
+.ops-card.rep-c{border-color:rgba(0,230,118,.25);}
+.ops-card.rep-c:hover{background:rgba(0,230,118,.04);}
+.ops-icon{font-size:22px;flex-shrink:0;}
+.ops-info{}
+.ops-name{font-family:'Plus Jakarta Sans',sans-serif;font-weight:900;font-style:italic;font-size:15px;color:#fff;margin-bottom:2px;}
+.ops-desc{font-size:10px;color:var(--dim);}
+
+/* ═══════════════════════════════════════
+   SHARED HEADER PARTS
+═══════════════════════════════════════ */
+.hdr{flex-shrink:0;height:52px;background:rgba(8,8,15,.97);backdrop-filter:blur(20px);border-bottom:1px solid var(--border2);display:flex;align-items:center;justify-content:space-between;padding:0 15px;position:relative;z-index:50;}
+.hdr-logo{display:flex;align-items:center;gap:7px;}
+.hdr-box{width:26px;height:26px;border-radius:2px;display:flex;align-items:center;justify-content:center;transition:background .3s;}
+.hdr-box span{font-family:'Plus Jakarta Sans',sans-serif;font-weight:900;font-style:italic;font-size:13px;}
+.hdr-name{font-family:'Plus Jakarta Sans',sans-serif;font-weight:900;font-style:italic;font-size:16px;color:#fff;}
+.hdr-name em{font-style:normal;display:inline-block;animation:starSpin 2.5s ease-in-out infinite;}
+.hdr-right{display:flex;align-items:center;gap:8px;}
+.mode-badge{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-style:italic;font-size:9px;letter-spacing:.08em;padding:4px 9px;border-radius:1px;}
+.cart-btn{position:relative;background:none;border:none;color:var(--cream);font-size:19px;cursor:pointer;padding:4px;}
+.cart-cnt{position:absolute;top:-2px;right:-4px;background:var(--pink);color:#fff;font-size:8px;font-weight:700;width:15px;height:15px;border-radius:50%;display:none;align-items:center;justify-content:center;}
+.role-pill{font-size:8px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;padding:4px 10px;border-radius:1px;}
+
+/* TICKER */
+.ticker{flex-shrink:0;height:24px;overflow:hidden;display:flex;align-items:center;}
+.ticker-inner{display:flex;white-space:nowrap;}
+.ticker-txt{font-family:'Plus Jakarta Sans',sans-serif;font-weight:900;font-style:italic;font-size:10px;letter-spacing:.05em;padding-right:72px;}
+.tk-anim{animation:tkMove 30s linear infinite;}
+@keyframes tkMove{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* URGENCY BAR */
+.urg{flex-shrink:0;padding:7px 15px;display:flex;align-items:center;justify-content:space-between;}
+.urg-txt{font-family:'Plus Jakarta Sans',sans-serif;font-weight:900;font-style:italic;font-size:10px;color:#fff;}
+.urg-clk{font-size:10px;color:rgba(255,255,255,.6);font-weight:600;font-variant-numeric:tabular-nums;}
+
+/* SCROLL AREA */
+.scrollarea{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;}
+
+/* BOTTOM NAV */
+.bnav{flex-shrink:0;background:rgba(8,8,15,.97);border-top:1px solid var(--border2);display:grid;}
+.bn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:none;border:none;cursor:pointer;color:var(--dim);font-family:'Be Vietnam Pro',sans-serif;font-size:7px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;transition:color .18s;padding:8px 4px;}
+.bn.on{color:var(--yellow);}
+.bn-ic{font-size:17px;line-height:1;}
+
+/* ═══════════════════════════════════════
+   ② TIENDA — CLIENT APP
+═══════════════════════════════════════ */
+#s-tienda .hdr-box{background:var(--blue);}
+#s-tienda .hdr-box span{color:#fff;}
+#s-tienda .hdr-name em{color:var(--yellow);}
+#s-tienda .ticker{background:var(--blue);}
+#s-tienda .ticker.my-mode{background:var(--yellow2);}
+#s-tienda .ticker .ticker-txt{color:#fff;}
+#s-tienda .ticker.my-mode .ticker-txt{color:#000;}
+#s-tienda .urg{background:linear-gradient(90deg,var(--blue3),var(--pink2));}
+#s-tienda .bnav{grid-template-columns:repeat(4,1fr);height:54px;}
+#s-tienda .mode-badge.m{background:var(--blue);color:#fff;}
+#s-tienda .mode-badge.my{background:var(--yellow);color:#000;}
+
+/* search */
+.srch-wrap{padding:11px 13px 7px;}
+.srch{width:100%;background:var(--card);border:1px solid var(--border2);color:var(--cream);font-family:'Be Vietnam Pro',sans-serif;font-size:14px;padding:11px 13px;outline:none;border-radius:1px;transition:border .2s;}
+.srch::placeholder{color:var(--dim);}
+.srch:focus{border-color:var(--blue2);}
+
+/* brand chips */
+.brands{padding:0 13px 9px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;}
+.brands::-webkit-scrollbar{display:none;}
+.bchip{background:var(--card);border:1px solid var(--border);color:var(--dim);font-family:'Be Vietnam Pro',sans-serif;font-weight:700;font-size:9px;letter-spacing:.1em;text-transform:uppercase;padding:7px 12px;white-space:nowrap;border-radius:1px;cursor:pointer;transition:all .18s;flex-shrink:0;}
+.bchip.on.m{border-color:var(--blue2);color:#fff;background:rgba(0,45,255,.1);}
+.bchip.on.my{border-color:var(--yellow);color:var(--yellow);background:rgba(255,235,59,.07);}
+
+/* grid */
+.pgrid{padding:0 9px 80px;display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+
+/* product card */
+.pc{background:var(--card);border:1px solid var(--border);border-radius:2px;overflow:hidden;cursor:pointer;animation:fadeUp .3s ease both;-webkit-user-select:none;user-select:none;}
+.pc:active{transform:scale(.97);}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.pc-img{position:relative;aspect-ratio:.88;display:flex;align-items:center;justify-content:center;font-size:34px;}
+.pc-bdg{position:absolute;top:7px;left:7px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-style:italic;font-size:8px;letter-spacing:.06em;padding:3px 7px;border-radius:1px;}
+.pc-bdg.drop{background:var(--pink);color:#fff;}
+.pc-bdg.new{background:var(--yellow);color:#000;}
+.pc-bdg.out{background:rgba(255,255,255,.1);color:var(--dim);}
+.stkbar{position:absolute;bottom:0;left:0;right:0;height:2px;}
+.stkbar.ok{background:var(--green);}
+.stkbar.low{background:var(--yellow);}
+.stkbar.out{background:var(--pink);}
+.pc-body{padding:9px 10px 11px;}
+.pc-brand{font-size:7px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin-bottom:2px;}
+.pc-name{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-style:italic;font-size:14px;color:#fff;line-height:1.2;margin-bottom:2px;}
+.pc-puffs{font-size:8px;color:var(--dim);margin-bottom:7px;}
+.pc-plbl{font-size:7px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:1px;}
+.pc-price{font-family:'Plus Jakarta Sans',sans-serif;font-weight:900;font-style:italic;font-size:20px;color:#fff;line-height:1.1;}
+.pc-add{width:100%;margin-top:8px;background:transparent;font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-style:italic;font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:9px;border-radius:1px;cursor:pointer;transition:all .18s;}
+.pc-add.m{border:1px solid var(--blue);color:var(--blue2);}
+.pc-add.m:active{background:var(--blue);color:#fff;}
+.pc-add.my{border:1px solid var(--yellow);color:var(--yellow);}
+.pc-add.my:active{background:var(--yellow);color:#000;}
+.pc-add.dis{border:1px solid var(--border);color:var(--dim);cursor:not-allowed;}
+
+/* DROPS / PERFIL stub */
+.pg-stub{padding:60px 20px;text-align:center;}
+.stub-ic{font-size:48px;margin-bottom:12px;display:block;}
+.stub-t{font-family:'Plus Jakarta Sans',sans-serif;font-weight:900;font-style:italic;font-size:22px;color:#fff;margin-bottom:6px;}
+.stub-s{font-size:12px;color:var(--dim);line-height:1.6;}
+.stub-wa-btn{display:inline-block;margin-top:20px;background:var(--green);color:#000;font-family:'Plus Jakarta Sans',sans-serif;font-weight:900;font-style:italic;font-size:13px;letter-spacing:.06em;text-transform:uppercase;padding:13px 28px;border-radius:1px;cursor:pointer;border:none;}
+
+/* profile */
+.prof-hero{padding:24px 16px;border-bottom:1px solid var(--border);text-align:center;}
+.prof-av{width:60px;height:60px;border-radius:2px;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:24px;}
+.prof-nm{font-family:'Plus Jakarta Sans',sans-serif;font-weight:900;font-style:italic;font-size:18px;color:#fff;margin-bottom:2px;}
+.prof-mo{font-size:8px;letter-spacing:.15em;text-transform:uppercase;color:var(--dim);font-weight:700;}
+.prof-rows{padding:14px 16px;}
+.pr-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);}
+.pr-row:last-child{border-bottom:none;}
+.pr-k{font-size:12px;color:var(--cream);}
+.pr-v{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-style:italic;font-size:13px;color:#fff;}
+
+/* ═══════════════════════════════════════
+   SHEET / CART (shared overlays)
+═══════════════════════════════════════ */
+#sheet{position:fixed;inset:0;z-index:400;display:none;align-items:flex-end;}
+#sheet.open{display:flex;}
+.sh-ov{position:absolute;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);}
+.sh-pan{position:relative;z-index:1;width:100%;max-height:93vh;background:var(--card);border-radius:2px 2px 0 0;overflow-y:auto;-webkit-overflow-scrolling:touch;animation:slideUp .3s cubic-bezier(.4,0,.2,1);}
+.sh-handle{width:36px;height:3px;background:var(--border2);border-radius:2px;margin:12px auto 0;}
+.sh-hero{height:168px;display:flex;align-items:center;justify-content:center;font-size:62px;position:relative;}
+.sh-x{position:absolute;top:11px;right:11px;background:rgba(0,0,0,.3);border:none;color:#fff;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;}
+.sh-body{padding:15px 17px 38px;}
+.sh-br{font-size:8px;letter-spacing:.2em;text-transform:uppercase;font-weight:700;margin-bottom:3px;}
+.sh-br.m{color:var(--blue2);}
+.sh-br.my{color:var(--yellow);}
+.sh-nm{font-family:'Plus Jakarta Sans',sans-serif;font-weight:900;font-style:italic;font-size:25px;color:#fff;line-height:1.1;margin-bottom:3px;}
+.sh-pf{font-size:11px;color:var(--dim);margin-bottom:13px;}
+.price-dual{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:13px;}
+.pd{background:var(--card2);border:1px solid var(--border2);padding:11px 13px;border-radius:2px;transition:all .2s;}
+.pd.act.m{border-color:var(--blue);background:rgba(0,45,255,.1);}
+.pd.act.my{border-color:var(--yellow);background:rgba(255,235,59,.07);}
+.pd-lbl{font-size:7px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);font-weight:700;margin-bottom:2px;}
+.pd-val{font-family:'Plus Jakarta Sans',sans-serif;font-weight:900;font-style:italic;font-size:22px;color:#fff;}
+.pd.act.my .pd-val{color:var(--yellow);}
+.sec-lbl{font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);font-weight:700;margin-bottom:8px;}
+.sabores{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:13px;}
+.sch{background:transparent;border:1px solid var(--border2);color:var(--dim);font-family:'Be Vietnam Pro',sans-serif;font-weight:600;font-size:11px;padding:7px 11px;border-radius:1px;cursor:pointer;transition:all .18s;display:flex;align-items:center;gap:5px;}
+.sch.on.m{border-color:var(--blue2);color:var(--cream);background:rgba(0,45,255,.1);}
+.sch.on.my{border-color:var(--yellow);color:var(--yellow);}
+.sch.out{opacity:.35;cursor:not-allowed;text-decoration:line-through;}
+.stki{font-size:9px;font-weight:700;padding:2px 5px;border-radius:1px;}
+.stki.ok{background:rgba(0,230,118,.15);color:var(--green);}
+.stki.low{background:rgba(255,235,59,.15);color:var(--yellow);}
+.stki.out{background:rgba(255,54,122,.12);color:var(--pink);}
+.qty-row{display:flex;align-items:center;gap:11px;margin-bottom:13px;}
+.qb{width:38px;height:38px;background:var(--card2);border:1px solid var(--border2);color:var(--cream);font-size:18px;border-radius:1px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s;}
+.qb:active{background:var(--blue);}
+.qn{font-family:'Plus Jakarta Sans',sans-serif;font-weight:900;font-style:italic;font-size:24px;color:#fff;min-width:30px;text-align:center;}
+.q-av{font-size:10px;color:var(--dim);margin-left:4px;}
+.sh-cta{width:100%;font-family:'Plus Jakarta Sans',sans-serif;font-weight:900;font-style:italic;font-size:14px;letter-spacing:.08em;text-transform:uppercase;padding:16px;border:none;cursor:pointer;border-radius:1px;transition:all .2s;}
+.sh-cta.m{background:var(--blue);color:#fff;box-shadow:0 4px 24px rgba(0,45,255,.35);}
+.sh-cta.my{background:var(--yellow);color:#000;box-shadow:0 4px 24px rgba(255,235,59,.2);}
+.sh-cta:active{transform:scale(.98);}
+.sh-cta:disabled{background:var(--card2);color:var(--dim);box-shadow:none;cursor:not-allowed;}
+
+/* CART */
+#cart-panel{position:fixed;inset:0;z-index:500;display:none;justify-content:flex-end;}
+#cart-panel.open{display:flex;}
+.cp-ov{position:absolute;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(4px);}
+.cp-dr{position:relative;z-index:1;width:88%;max-width:340px;background:var(--card);height:100%;display:flex;flex-direction:column;animation:slideRight .3s cubic-bezier(.4,0,.2,1);}
+@keyframes slideRight{from{transform:translateX(100%)}to{transform:translateX(0)}}
+.cp-hd{padding:17px 15px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.cp-title{font-family:'Plus Jakarta Sans',sans-serif;font-weight:900;font-style:italic;font-size:18px;color:#fff;}
+.cp-x{background:none;border:none;color:var(--dim);font-size:20px;cursor:pointer;transition:color .2s;}
+.cp-x:hover{color:var(--pink);}
+.cp-list{flex:1;overflow-y:auto;padding:11px 13px;}
+.ci{background:var(--card2);border:1px solid var(--border);padding:11px;margin-bottom:7px;border-radius:1px;display:flex;gap:9px;align-items:flex-start;}
+.ci-em{font-size:22px;flex-shrink:0;}
+.ci-inf{flex:1;}
+.ci-nm{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-style:italic;font-size:12px;color:#fff;}
+.ci-sb{font-size:9px;color:var(--dim);margin-bottom:4px;}
+.ci-pr{font-family:'Plus Jakarta Sans',sans-serif;font-weight:900;font-style:italic;font-size:15px;color:var(--yellow);}
+.ci-rm{background:none;border:none;color:var(--dim);cursor:pointer;font-size:14px;transition:color .2s;flex-shrink:0;}
+.ci-rm:hover{color:var(--pink);}
+.cp-empty{padding:48px 16px;text-align:center;color:var(--dim);font-size:12px;}
+.cp-ft{padding:13px 15px;border-top:1px solid var(--border);}
+.cp-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px;}
+.cp-lbl{font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--dim);}
+.cp-total{font-family:'Plus Jakarta Sans',sans-serif;font-weight:900;font-style:italic;font-size:26px;color:#fff;}
+.cp-btn{width:100%;background:var(--green);color:#000;font-family:'Plus Jakarta Sans',sans-serif;font-weight:900;font-style:italic;font-size:13px;letter-spacing:.08em;text-transform:uppercase;padding:15px;border:none;cursor:pointer;border-radius:1px;transition:all .18s;}
+.cp-btn:active{transform:scale(.98);}
+
+/* ═══════════════════════════════════════
+   ③ ADMIN SCREEN
+═══════════════════════════════════════ */
+#s-admin .hdr{border-bottom-color:var(--yellow);}
+#s-admin .hdr-box{background:var(--yellow);}
+#s-admin .hdr-box span{color:#000;}
+#s-admin .hdr-name em{color:var(--yellow);}
+#s-admin .ticker{background:var(--yellow2);}
+#s-admin .ticker .ticker-txt{color:#000;}
+#s-admin .urg{background:linear-gradient(90deg,rgba(255,211,0,.25),rgba(255,235,59,.1));}
+#s-admin .bnav{grid-template-columns:repeat(4,1fr);height:50px;border-top-color:rgba(255,235,59,.2);}
+#s-admin .bn.on{color:var(--yellow);}
+#s-admin .role-pill{background:rgba(255,235,59,.15);border:1px solid rgba(255,235,59,.3);color:var(--yellow);}
+
+.a-tabs{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-bottom:1px solid var(--border2);flex-shrink:0;}
+.at{background:none;border:none;border-bottom:2px solid transparent;color:var(--dim);font-family:'Be Vietnam Pro',sans-serif;font-weight:700;font-size:8px;letter-spacing:.06em;text-transform:uppercase;padding:11px 4px 9px;cursor:pointer;transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:3px;}
+.at-ic{font-size:16px;}
+.at.on{color:var(--yellow);border-bottom-color:var(--yellow);}
+
+.atab{display:none;padding:14px 13px 80px;}
+.atab.active{display:block;animation:fadeIn .3s ease both;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* admin stats */
+.a-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:14px;}
+.as{background:var(--card2);border:1px solid var(--border2);padding:11px 9px;border-radius:2px;text-align:center;}
+.as-l{font-size:7px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);font-weight:700;margin-bottom:3px;}
+.as-v{font-family:'Plus Jakarta Sans',sans-serif;font-weight:900;font-style:italic;font-size:20px;color:#fff;line-height:1.1;}
+.as-v.y{color:var(--yellow);}
+.as-v.g{color:var(--green);}
+.as-v.p{color:var(--pink);}
+.as-v.b{color:var(--blue2);}
+
+.a-sec-lbl{font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);font-weight:700;margin-bottom:9px;padding-bottom:6px;border-bottom:1px solid var(--border);}
+
+/* inventory */
+.inv-row{background:var(--card2);border:1px solid var(--border2);padding:11px 13px;border-radius:2px;margin-bottom:7px;display:flex;align-items:center;gap:9px;}
+.inv-em{font-size:20px;flex-shrink:0;}
+.inv-info{flex:1;}
+.inv-br{font-size:7px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);font-weight:700;}
+.inv-nm{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-style:italic;font-size:13px;color:#fff;margin-bottom:2px;}
+.inv-sbar{height:2px;border-radius:1px;margin-top:5px;}
+.inv-sbar.ok{background:var(--green);}
+.inv-sbar.low{background:var(--yellow);}
+.inv-sbar.out{background:var(--pink);}
+.inv-ctrl{display:flex;align-items:center;gap:5px;flex-shrink:0;}
+.inv-q{font-family:'Plus Jakarta Sans',sans-serif;font-weight:900;font-style:italic;font-size:18px;color:#fff;min-width:26px;text-align:center;}
+.inv-b{width:28px;height:28px;background:var(--card);border:1px solid var(--border2);color:var(--cream);font-size:15px;border-radius:1px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .18s;}
+.inv-b:active{background:var(--yellow);color:#000;border-color:var(--yellow);}
+.sbadge{font-size:8px;font-weight:700;padding:2px 6px;border-radius:1px;letter-spacing:.07em;text-transform:uppercase;}
+.sbadge.ok{background:rgba(0,230,118,.15);color:var(--green);}
+.sbadge.low{background:rgba(255,235,59,.15);color:var(--yellow);}
+.sbadge.out{background:rgba(255,54,122,.12);color:var(--pink);}
+
+/* admin pedidos */
+.aped{background:var(--card2);border:1px solid var(--border2);border-radius:2px;margin-bottom:9px;overflow:hidden;}
+.aped.done{opacity:.55;}
+.aped-hd{padding:11px 13px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:flex-start;}
+.aped-nm{font-family:'Plus Jakarta Sans',sans-serif;font-weight:900;font-style:italic;font-size:14px;color:#fff;}
+.aped-meta{font-size:9px;color:var(--dim);margin-top:2px;}
+.aped-total{font-family:'Plus Jakarta Sans',sans-serif;font-weight:900;font-style:italic;font-size:16px;color:var(--yellow);}
+.aped-prods{padding:8px 13px;border-bottom:1px solid var(--border);font-size:11px;color:var(--dim);}
+.aped-prods div{padding:2px 0;}
+.aped-acts{padding:9px 13px;display:flex;gap:5px;flex-wrap:wrap;}
+.aa{flex:1;min-width:70px;background:transparent;border:1px solid var(--border2);color:var(--dim);font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-style:italic;font-size:10px;letter-spacing:.04em;text-transform:uppercase;padding:9px 5px;border-radius:1px;cursor:pointer;transition:all .18s;text-align:center;}
+.aa.go{border-color:rgba(0,45,255,.4);color:var(--blue2);}
+.aa.go:active{background:var(--blue);color:#fff;}
+.aa.ten{border-color:rgba(255,54,122,.4);color:var(--pink);}
+.aa.ten:active{background:var(--pink);color:#fff;}
+.aa.ok{border-color:rgba(0,230,118,.4);color:var(--green);}
+.aa.ok:active{background:var(--green);color:#000;}
+.aa.wa{border-color:rgba(0,230,118,.3);color:var(--green);}
+.aa.wa:active{background:rgba(0,230,118,.1);}
+
+/* horarios */
+.franja{background:var(--card2);border:1px solid var(--border2);border-radius:2px;padding:12px 13px;margin-bottom:7px;display:flex;align-items:center;justify-content:space-between;}
+.fr-time{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-style:italic;font-size:14px;color:#fff;}
+.fr-info{font-size:10px;color:var(--dim);margin-top:2px;}
+.tog-wrap{display:flex;align-items:center;gap:7px;}
+.tog-lbl{font-size:9px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;}
+.tog-lbl.on{color:var(--green);}
+.tog-lbl.off{color:var(--pink);}
+.tog{width:36px;height:20px;border-radius:10px;border:none;cursor:pointer;position:relative;transition:background .25s;flex-shrink:0;}
+.tog.on{background:var(--green);}
+.tog.off{background:rgba(255,54,122,.3);}
+.tog::after{content:'';position:absolute;width:14px;height:14px;background:#fff;border-radius:50%;top:3px;transition:left .25s;}
+.tog.on::after{left:19px;}
+.tog.off::after{left:3px;}
+
+/* notif buttons */
+.nf-btn{width:100%;background:var(--card2);border:1px solid var(--border2);color:var(--cream);font-family:'Plus Jakarta Sans',sans-serif;font-weight:900;font-style:italic;font-size:13px;letter-spacing:.05em;text-transform:uppercase;padding:15px;border-radius:2px;cursor:pointer;margin-bottom:9px;transition:all .18s;display:flex;align-items:center;gap:9px;justify-content:center;}
+.nf-btn.gc{border-color:rgba(0,45,255,.4);color:var(--blue2);}
+.nf-btn.gc:active{background:var(--blue);color:#fff;}
+.nf-btn.ten{border-color:rgba(255,54,122,.4);color:var(--pink);}
+.nf-btn.ten:active{background:var(--pink);color:#fff;}
+.nf-btn.res{border-color:rgba(255,235,59,.4);color:var(--yellow);}
+.nf-btn.res:active{background:var(--yellow);color:#000;}
+.nf-desc{font-size:10px;color:var(--dim);text-align:center;margin-bottom:13px;margin-top:-5px;}
+
+/* back btn */
+.back-btn{display:flex;align-items:center;gap:5px;background:none;border:none;color:var(--dim);font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-style:italic;font-size:11px;cursor:pointer;padding:3px 0;transition:color .2s;}
+.back-btn:hover{color:var(--cream);}
+
+/* ═══════════════════════════════════════
+   ④ REPARTIDOR SCREEN
+═══════════════════════════════════════ */
+#s-rep .hdr{border-bottom-color:var(--green);}
+#s-rep .hdr-box{background:var(--green);}
+#s-rep .hdr-box span{color:#000;}
+#s-rep .hdr-name em{color:var(--green);}
+#s-rep .ticker{background:var(--green2);}
+#s-rep .ticker .ticker-txt{color:#000;}
+#s-rep .urg{background:linear-gradient(90deg,rgba(0,176,80,.3),rgba(0,176,80,.08));}
+#s-rep .bnav{grid-template-columns:1fr 1fr;height:52px;border-top-color:rgba(0,230,118,.2);}
+#s-rep .bn.on{color:var(--green);}
+#s-rep .role-pill{background:rgba(0,230,118,.12);border:1px solid rgba(0,230,118,.28);color:var(--green);}
+#s-rep .hdr-dot{width:8px;height:8px;background:var(--green);border-radius:50%;animation:dotPulse 2s ease-in-out infinite;}
+@keyframes dotPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.75)}}
+
+/* rep stats */
+.r-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:13px 13px 0;}
+.rst{background:var(--card2);border:1px solid var(--border2);padding:11px 9px;border-radius:2px;text-align:center;}
+.rst-l{font-size:7px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);font-weight:700;margin-bottom:3px;}
+.rst-v{font-family:'Plus Jakarta Sans',sans-serif;font-weight:900;font-style:italic;font-size:20px;line-height:1.1;}
+
+/* zones */
+.zones{display:flex;gap:6px;padding:11px 13px 0;overflow-x:auto;scrollbar-width:none;}
+.zones::-webkit-scrollbar{display:none;}
+.zone{background:var(--card);border:1px solid var(--border2);color:var(--dim);font-family:'Be Vietnam Pro',sans-serif;font-weight:700;font-size:9px;letter-spacing:.1em;text-transform:uppercase;padding:8px 13px;border-radius:1px;cursor:pointer;flex-shrink:0;transition:all .18s;}
+.zone.on{border-color:var(--green);color:var(--green);background:rgba(0,230,118,.07);}
+
+/* pedido card repartidor */
+.rped{background:var(--card);border:1px solid var(--border2);border-radius:2px;margin-bottom:9px;overflow:hidden;}
+.rped.done{opacity:.52;}
+.rped-hd{padding:11px 13px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;gap:8px;}
+.rped-info{flex:1;}
+.rped-nm{font-family:'Plus Jakarta Sans',sans-serif;font-weight:900;font-style:italic;font-size:15px;color:#fff;margin-bottom:2px;}
+.rped-hora{font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-weight:700;}
+.rped-bdgs{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px;}
+.rbdg{font-size:8px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;padding:3px 7px;border-radius:1px;}
+.rbdg.zona{background:rgba(0,45,255,.14);color:var(--blue2);border:1px solid rgba(0,45,255,.22);}
+.rbdg.local{background:rgba(0,230,118,.1);color:var(--green);border:1px solid rgba(0,230,118,.2);}
+.rbdg.rep{background:rgba(255,235,59,.1);color:var(--yellow);border:1px solid rgba(255,235,59,.2);}
+.rbdg.pend{background:rgba(255,235,59,.1);color:var(--yellow);}
+.rbdg.go{background:rgba(0,45,255,.1);color:var(--blue2);}
+.rbdg.ten{background:rgba(255,54,122,.1);color:var(--pink);}
+.rbdg.done2{background:rgba(0,230,118,.1);color:var(--green);}
+.rped-tel{font-size:14px;text-decoration:none;color:var(--green);font-weight:700;padding:4px;flex-shrink:0;}
+.rped-prods{padding:9px 13px;border-bottom:1px solid var(--border);}
+.rped-prod{display:flex;justify-content:space-between;font-size:11px;color:var(--cream);padding:3px 0;border-bottom:1px solid var(--border);}
+.rped-prod:last-child{border-bottom:none;}
+.rped-total{padding:9px 13px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);}
+.rpt-lbl{font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:700;}
+.rpt-v{font-family:'Plus Jakarta Sans',sans-serif;font-weight:900;font-style:italic;font-size:21px;color:#fff;}
+.rped-acts{padding:9px 13px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;}
+.ra{background:transparent;border:1px solid var(--border2);color:var(--dim);font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-style:italic;font-size:10px;letter-spacing:.04em;text-transform:uppercase;padding:9px 5px;border-radius:1px;cursor:pointer;transition:all .18s;text-align:center;}
+.ra.go{border-color:rgba(0,45,255,.4);color:var(--blue2);}
+.ra.go:active{background:var(--blue);color:#fff;}
+.ra.ten{border-color:rgba(255,54,122,.4);color:var(--pink);}
+.ra.ten:active{background:var(--pink);color:#fff;}
+.ra.done{border-color:rgba(0,230,118,.4);color:var(--green);}
+.ra.done:active{background:var(--green);color:#000;}
+.ra:disabled{opacity:.3;cursor:not-allowed;}
+.rped-extras{padding:6px 13px 11px;display:flex;gap:7px;}
+.re{flex:1;background:transparent;border:1px solid var(--border2);color:var(--dim);font-family:'Be Vietnam Pro',sans-serif;font-weight:700;font-size:9px;letter-spacing:.07em;text-transform:uppercase;padding:9px;border-radius:1px;cursor:pointer;transition:all .18s;display:flex;align-items:center;justify-content:center;gap:4px;}
+.re:active{background:var(--card2);}
+.obs-wrap{padding:0 13px 11px;display:none;}
+.obs-wrap.open{display:block;}
+.obs-inp{width:100%;background:var(--card2);border:1px solid var(--border2);color:var(--cream);font-family:'Be Vietnam Pro',sans-serif;font-size:13px;padding:10px 12px;outline:none;border-radius:1px;margin-bottom:7px;resize:none;transition:border .2s;}
+.obs-inp:focus{border-color:var(--green);}
+.obs-send{width:100%;background:transparent;border:1px solid var(--green);color:var(--green);font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-style:italic;font-size:11px;padding:9px;border-radius:1px;cursor:pointer;transition:all .18s;}
+.obs-send:active{background:var(--green);color:#000;}
+
+/* rep bottom bar */
+.r-bottombar{flex-shrink:0;background:rgba(8,8,15,.97);border-top:1px solid rgba(0,230,118,.2);padding:9px 14px;display:flex;gap:9px;}
+.rbb-btn{flex:1;background:transparent;border:1px solid rgba(0,230,118,.3);color:var(--green);font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-style:italic;font-size:11px;letter-spacing:.05em;text-transform:uppercase;padding:12px;border-radius:1px;cursor:pointer;transition:all .18s;display:flex;align-items:center;justify-content:center;gap:6px;}
+.rbb-btn:active{background:rgba(0,230,118,.08);}
+
+/* ═══════════════════════════════════════
+   TOAST
+═══════════════════════════════════════ */
+.toast{position:fixed;top:66px;left:50%;transform:translateX(-50%) translateY(-60px);background:var(--card);border:1px solid var(--green);color:var(--green);font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-style:italic;font-size:12px;padding:10px 18px;border-radius:2px;z-index:9999;transition:transform .3s ease;white-space:nowrap;pointer-events:none;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+
+/* tabs for tienda */
+.tpg{display:none;}
+.tpg.active{display:block;}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════
+     GATE SCREEN
+═══════════════════════════════════════ -->
+<div id="s-gate" class="screen active">
+  <div class="g-grid"></div>
+  <div class="g-spot"></div>
+  <div class="g-logo">
+    <span class="g-mr">Mr.</span>
+    <div class="g-humo">Humo<span class="g-star">★</span></div>
+  </div>
+  <div class="g-tagline">Premium Vape Club · High Voltage ⚡</div>
+  <div class="g-cards">
+    <div class="gcard" onclick="enterTienda('menudeo')">
+      <div class="gc-tag">Acceso libre · Sin registro</div>
+      <div class="gc-title">Menudeo</div>
+      <div class="gc-sub">Precio unitario · Pago en efectivo</div>
+    </div>
+    <div class="gcard may" onclick="openPinOverlay('mayoreo')">
+      <div class="gc-tag">Exclusivo · Distribuidores</div>
+      <div class="gc-title">Mayoreo 🔒</div>
+      <div class="gc-sub">Precios especiales por volumen</div>
+    </div>
+  </div>
+  <button class="g-ops-btn" onclick="openPinOverlay('ops')">⚙ Panel Operativo</button>
+</div>
+
+<!-- ═══════════════════════════════════════
+     PIN OVERLAYS
+═══════════════════════════════════════ -->
+<div class="pin-overlay" id="pin-overlay">
+  <div class="pin-ov-bg" onclick="closePinOverlay()"></div>
+  <div class="pin-box" id="pin-box">
+    <button class="pin-x" onclick="closePinOverlay()">✕</button>
+    <div id="pin-content"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     TIENDA SCREEN
+═══════════════════════════════════════ -->
+<div id="s-tienda" class="screen">
+  <div class="hdr">
+    <div class="hdr-logo">
+      <div class="hdr-box"><span>M</span></div>
+      <div class="hdr-name">Mr.Humo<em>★</em></div>
+    </div>
+    <div class="hdr-right">
+      <div class="mode-badge" id="t-mode-badge">MENUDEO</div>
+      <button class="cart-btn" onclick="openCart()">🛒<span class="cart-cnt" id="cart-cnt">0</span></button>
+    </div>
+  </div>
+  <div class="ticker" id="t-ticker">
+    <div class="ticker-inner tk-anim">
+      <span class="ticker-txt" id="t-tk1"></span>
+      <span class="ticker-txt" id="t-tk2"></span>
+    </div>
+  </div>
+  <div class="urg">
+    <div class="urg-txt">⚡ Pide antes de las 10 AM · Entrega hoy · Lun–Sáb 10:30–5PM</div>
+    <div class="urg-clk" id="t-clk"></div>
+  </div>
+  <div class="scrollarea">
+    <!-- TAB: CATÁLOGO -->
+    <div class="tpg active" id="tpg-cat">
+      <div class="srch-wrap">
+        <input class="srch" type="text" id="t-srch" placeholder="🔍 Buscar marca, modelo o puffs…" oninput="renderGrid()">
+      </div>
+      <div class="brands" id="t-brands"></div>
+      <div class="pgrid" id="t-grid"></div>
+    </div>
+    <!-- TAB: DROPS -->
+    <div class="tpg" id="tpg-drops">
+      <div class="pg-stub"><span class="stub-ic">🔥</span><div class="stub-t">Drops Exclusivos</div><div class="stub-s">Próximamente · Solo para miembros registrados.<br>Los drops se anuncian antes de las 10 AM.</div></div>
+    </div>
+    <!-- TAB: PERFIL -->
+    <div class="tpg" id="tpg-profile">
+      <div class="prof-hero">
+        <div class="prof-av" id="t-pav" style="background:var(--blue);">🛍️</div>
+        <div class="prof-nm" id="t-pnm">Club Member</div>
+        <div class="prof-mo" id="t-pmo">MENUDEO</div>
+      </div>
+      <div class="prof-rows">
+        <div class="pr-row"><span class="pr-k">Modo activo</span><span class="pr-v" id="t-pm2">Menudeo</span></div>
+        <div class="pr-row"><span class="pr-k">Pedidos realizados</span><span class="pr-v" id="t-porders">0</span></div>
+        <div class="pr-row"><span class="pr-k">Mr. Humo Coins</span><span class="pr-v" style="color:var(--yellow);" id="t-pcoins">0 ★</span></div>
+        <div class="pr-row"><span class="pr-k">Zona preferida</span><span class="pr-v">Centro</span></div>
+      </div>
+    </div>
+    <!-- TAB: WA stub -->
+    <div class="tpg" id="tpg-wa">
+      <div class="pg-stub"><span class="stub-ic">💬</span><div class="stub-t">WhatsApp Club</div><div class="stub-s">"Todo al privado 🤙<br>Tu repartidor te da los detalles."</div><button class="stub-wa-btn" onclick="openWA()">Abrir WhatsApp</button></div>
+    </div>
+  </div>
+  <div class="bnav">
+    <button class="bn on" id="tbn-cat" onclick="switchTiendaTab('cat')"><span class="bn-ic">▤</span>Catálogo</button>
+    <button class="bn" id="tbn-drops" onclick="switchTiendaTab('drops')"><span class="bn-ic">🔥</span>Drops</button>
+    <button class="bn" id="tbn-profile" onclick="switchTiendaTab('profile')"><span class="bn-ic">◎</span>Perfil</button>
+    <button class="bn" id="tbn-wa" onclick="switchTiendaTab('wa')"><span class="bn-ic">💬</span>WhatsApp</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     ADMIN SCREEN
+═══════════════════════════════════════ -->
+<div id="s-admin" class="screen">
+  <div class="hdr">
+    <div class="hdr-logo">
+      <div class="hdr-box"><span>M</span></div>
+      <div class="hdr-name">Mr.Humo<em>★</em></div>
+    </div>
+    <div class="hdr-right">
+      <div class="role-pill">👑 ADMIN</div>
+      <div class="urg-clk" id="a-clk"></div>
+      <button class="back-btn" onclick="exitToGate()" style="margin-left:6px;">✕</button>
+    </div>
+  </div>
+  <div class="ticker">
+    <div class="ticker-inner tk-anim">
+      <span class="ticker-txt">👑 PANEL ADMIN — EL MERO HUMO ★ INVENTARIO · PEDIDOS · RUTAS · NOTIFICACIONES ★ MR. HUMO CLUB ★ HIGH VOLTAGE ⚡ ★&nbsp;&nbsp;&nbsp;&nbsp;</span>
+      <span class="ticker-txt">👑 PANEL ADMIN — EL MERO HUMO ★ INVENTARIO · PEDIDOS · RUTAS · NOTIFICACIONES ★ MR. HUMO CLUB ★ HIGH VOLTAGE ⚡ ★&nbsp;&nbsp;&nbsp;&nbsp;</span>
+    </div>
+  </div>
+  <div class="urg">
+    <div class="urg-txt" style="color:var(--yellow);">👑 Centro de Operaciones · Todo el control aquí</div>
+    <div class="urg-clk" id="a-clk2"></div>
+  </div>
+  <div class="a-tabs">
+    <button class="at on" id="at-inv" onclick="goAdminTab('inv')"><span class="at-ic">📦</span>Inventario</button>
+    <button class="at" id="at-ped" onclick="goAdminTab('ped')"><span class="at-ic">🛍️</span>Pedidos</button>
+    <button class="at" id="at-hrs" onclick="goAdminTab('hrs')"><span class="at-ic">⏰</span>Horarios</button>
+    <button class="at" id="at-not" onclick="goAdminTab('not')"><span class="at-ic">🔔</span>Notificar</button>
+  </div>
+  <div class="scrollarea">
+    <!-- INV -->
+    <div class="atab active" id="atab-inv">
+      <div class="a-stats">
+        <div class="as"><div class="as-l">En stock</div><div class="as-v g" id="a-inv-ok">0</div></div>
+        <div class="as"><div class="as-l">Stock bajo</div><div class="as-v y" id="a-inv-low">0</div></div>
+        <div class="as"><div class="as-l">Agotados</div><div class="as-v p" id="a-inv-out">0</div></div>
+      </div>
+      <div class="a-sec-lbl">Productos — ajusta con +/−</div>
+      <div id="a-inv-list"></div>
+    </div>
+    <!-- PEDIDOS -->
+    <div class="atab" id="atab-ped">
+      <div class="a-stats">
+        <div class="as"><div class="as-l">Total hoy</div><div class="as-v y" id="a-ped-total">0</div></div>
+        <div class="as"><div class="as-l">Entregados</div><div class="as-v g" id="a-ped-done">0</div></div>
+        <div class="as"><div class="as-l">Efectivo</div><div class="as-v b" id="a-ped-cash">$0</div></div>
+      </div>
+      <div class="a-sec-lbl">Pedidos del día</div>
+      <div id="a-ped-list"></div>
+    </div>
+    <!-- HORARIOS -->
+    <div class="atab" id="atab-hrs">
+      <div class="a-sec-lbl">Franjas horarias</div>
+      <div id="a-franjas"></div>
+    </div>
+    <!-- NOTIF -->
+    <div class="atab" id="atab-not">
+      <div class="a-sec-lbl">Mensajes masivos</div>
+      <button class="nf-btn gc" onclick="nfMass('camino')">🛵 Todos en camino</button>
+      <p class="nf-desc">Notifica a todos los clientes activos.</p>
+      <button class="nf-btn ten" onclick="nfMass('diez')">⚡ Todos llegan en 10 min</button>
+      <p class="nf-desc">Alerta de llegada inmediata.</p>
+      <button class="nf-btn res" onclick="nfResumen()">📊 Resumen del día → WA</button>
+      <p class="nf-desc">Genera y envía reporte al negocio.</p>
+      <button class="nf-btn gc" onclick="nfClouds()">👥 Mensaje a Los Clouds</button>
+      <p class="nf-desc">Coordinación interna del equipo.</p>
+    </div>
+  </div>
+  <div class="bnav" style="grid-template-columns:1fr;height:42px;">
+    <button class="bn" style="flex-direction:row;gap:6px;" onclick="exitToGate()"><span>←</span>Salir del Panel</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     REPARTIDOR SCREEN
+═══════════════════════════════════════ -->
+<div id="s-rep" class="screen">
+  <div class="hdr">
+    <div class="hdr-logo">
+      <div class="hdr-dot" style="margin-right:2px;"></div>
+      <div class="hdr-box"><span>M</span></div>
+      <div class="hdr-name">Mr.Humo<em>★</em></div>
+    </div>
+    <div class="hdr-right">
+      <div class="role-pill" id="r-alias-pill">🛵 —</div>
+      <div class="urg-clk" id="r-clk"></div>
+      <button class="back-btn" onclick="exitToGate()" style="margin-left:6px;">✕</button>
+    </div>
+  </div>
+  <div class="ticker">
+    <div class="ticker-inner tk-anim">
+      <span class="ticker-txt">🛵 TURNO ACTIVO ★ DISCRETO Y DIRECTO ★ COORDINACIÓN AL PRIVADO ★ MR. HUMO CLUB ★ FAMILY FIRST ★ SIEMPRE LLEGAMOS ★&nbsp;&nbsp;&nbsp;&nbsp;</span>
+      <span class="ticker-txt">🛵 TURNO ACTIVO ★ DISCRETO Y DIRECTO ★ COORDINACIÓN AL PRIVADO ★ MR. HUMO CLUB ★ FAMILY FIRST ★ SIEMPRE LLEGAMOS ★&nbsp;&nbsp;&nbsp;&nbsp;</span>
+    </div>
+  </div>
+  <div class="urg">
+    <div class="urg-txt" style="color:var(--green);">🛵 En ruta · Pago en efectivo · Zona al privado</div>
+    <div class="urg-clk" id="r-clk2"></div>
+  </div>
+  <div class="scrollarea">
+    <div class="r-stats">
+      <div class="rst"><div class="rst-l">Total día</div><div class="rst-v y" id="r-total" style="color:var(--yellow)">0</div></div>
+      <div class="rst"><div class="rst-l">Entregados</div><div class="rst-v g" id="r-done" style="color:var(--green)">0</div></div>
+      <div class="rst"><div class="rst-l">Pendientes</div><div class="rst-v p" id="r-pend" style="color:var(--pink)">0</div></div>
+    </div>
+    <div class="zones" id="r-zones">
+      <div class="zone on" onclick="setZone('Todos',this)">Todos</div>
+      <div class="zone" onclick="setZone('Centro',this)">Centro</div>
+      <div class="zone" onclick="setZone('Norte',this)">Norte</div>
+      <div class="zone" onclick="setZone('Sur',this)">Sur</div>
+      <div class="zone" onclick="setZone('Oriente',this)">Oriente</div>
+    </div>
+    <div style="padding:11px 13px 80px;" id="r-pedidos"></div>
+  </div>
+  <div class="r-bottombar">
+    <button class="rbb-btn" onclick="repContactDueno()">📞 Contactar al Dueño</button>
+    <button class="rbb-btn" onclick="repEndShift()">🏁 Cerrar Turno</button>
+  </div>
+</div>
+
+<!-- PRODUCT SHEET -->
+<div id="sheet">
+  <div class="sh-ov" onclick="closeSheet()"></div>
+  <div class="sh-pan" id="sh-pan"></div>
+</div>
+
+<!-- CART PANEL -->
+<div id="cart-panel">
+  <div class="cp-ov" onclick="closeCart()"></div>
+  <div class="cp-dr">
+    <div class="cp-hd">
+      <div class="cp-title">🛒 Carrito</div>
+      <button class="cp-x" onclick="closeCart()">✕</button>
+    </div>
+    <div class="cp-list" id="cp-list"></div>
+    <div class="cp-ft">
+      <div class="cp-row">
+        <div class="cp-lbl">Total a pagar</div>
+        <div class="cp-total" id="cp-total">$0 MXN</div>
+      </div>
+      <button class="cp-btn" onclick="checkout()">CONFIRMAR PEDIDO →</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ═══════════════════════════════════════
+   CONSTANTS
+═══════════════════════════════════════ */
+const CLAVE_MAY  = 'HUMO2024';
+const CLAVE_OPS  = 'ADMIN2024';
+const WA         = '521XXXXXXXXXX';
+const CLOUDS     = ['Vapor','La Niebla','Cloud Nine','El Smog','Bruma','Drift','Ash','Storm Cloud','Eclipse'];
+
+/* ═══════════════════════════════════════
+   PRODUCTS
+═══════════════════════════════════════ */
+const PRODS = [
+  {id:'p1',brand:'Death Row',name:'Death Row Vapes 5K',puffs:'5,000',emoji:'💀',cols:['#1a1a2e','#e94560'],badge:'drop',precio:{menudeo:80,mayoreo:50},sabores:[{n:'Blue Razz Ice',s:8},{n:'Watermelon Ice',s:3},{n:'Mango Peach',s:0},{n:'Grape Ice',s:12}]},
+  {id:'p2',brand:'Waka',name:'Waka 10K',puffs:'10,000',emoji:'🌊',cols:['#001ACC','#00C4FF'],badge:'new',precio:{menudeo:230,mayoreo:180},sabores:[{n:'Blue Razz Ice',s:15},{n:'Lychee Ice',s:7},{n:'Cool Mint',s:2},{n:'Passion Fruit',s:9}]},
+  {id:'p3',brand:'Elf Bar',name:'Elf Bar BC3000',puffs:'5,000',emoji:'🌿',cols:['#00695c','#004d40'],badge:null,precio:{menudeo:100,mayoreo:50},sabores:[{n:'Watermelon Ice',s:20},{n:'Strawberry Ice',s:11},{n:'Mango Ice',s:0},{n:'Blue Razz',s:6}]},
+  {id:'p4',brand:'Lost Mary',name:'Lost Mary OM5000',puffs:'5,000',emoji:'🌸',cols:['#FF6B9D','#C44B8A'],badge:null,precio:{menudeo:120,mayoreo:60},sabores:[{n:'Peach Mango',s:4},{n:'Triple Mango',s:0},{n:'Cherry Ice',s:8}]},
+  {id:'p5',brand:'iJoy',name:'iJoy 30K',puffs:'30,000',emoji:'⚡',cols:['#FF367A','#001ACC'],badge:'drop',precio:{menudeo:200,mayoreo:135},sabores:[{n:'Strawberry Banana',s:6},{n:'Cool Mint',s:14},{n:'Blue Razz Ice',s:0},{n:'Mango Peach',s:5}]},
+  {id:'p6',brand:'Waka',name:'Waka Duo 25K',puffs:'25,000',emoji:'🔥',cols:['#FF8C00','#FF367A'],badge:'new',precio:{menudeo:300,mayoreo:210},sabores:[{n:'Mixed Berry',s:3},{n:'Tropical Punch',s:7},{n:'Lychee Mint',s:0}]},
+  {id:'p7',brand:'V-Fly',name:'V-Fly 50K MX',puffs:'50,000',emoji:'🚀',cols:['#7B2FFF','#002DFF'],badge:'drop',precio:{menudeo:350,mayoreo:220},sabores:[{n:'Cool Mint',s:9},{n:'Blue Razz Ice',s:4},{n:'Mango Ice',s:11}]},
+  {id:'p8',brand:'Waka',name:'Waka 50K',puffs:'50,000',emoji:'👑',cols:['#FFEB3B','#FF8C00'],badge:'new',precio:{menudeo:450,mayoreo:275},sabores:[{n:'Royal Mint',s:2},{n:'Golden Mango',s:5},{n:'Berry Blast',s:0}]},
+  {id:'p9',brand:'Bugatti',name:'Bugatti 7K',puffs:'7,000',emoji:'🏎️',cols:['#1a1a2e','#FFEB3B'],badge:null,precio:{menudeo:120,mayoreo:80},sabores:[{n:'Tobacco Ice',s:7},{n:'Mint',s:3},{n:'Mango',s:8}]},
+  {id:'p10',brand:'Instabar',name:'Instabar 40K',puffs:'40,000',emoji:'📱',cols:['#002DFF','#00E676'],badge:'new',precio:{menudeo:300,mayoreo:200},sabores:[{n:'Blue Razz',s:5},{n:'Watermelon Ice',s:0},{n:'Peach Ice',s:6}]},
+  {id:'p11',brand:'Solaris',name:'Solaris 15K',puffs:'15,000',emoji:'☀️',cols:['#FF8C00','#FFEB3B'],badge:null,precio:{menudeo:160,mayoreo:110},sabores:[{n:'Tropical Mix',s:10},{n:'Mango Tango',s:5}]},
+  {id:'p12',brand:'Lost Mary',name:'Lost Mary OS5000',puffs:'5,000',emoji:'💫',cols:['#9B59B6','#FF6B9D'],badge:null,precio:{menudeo:120,mayoreo:60},sabores:[{n:'Blueberry',s:6},{n:'Watermelon',s:9},{n:'Peach Ice',s:0}]},
+];
+
+/* ═══════════════════════════════════════
+   ADMIN INVENTORY
+═══════════════════════════════════════ */
+let ADMIN_INV = [
+  {id:'p1',brand:'Death Row',name:'Death Row Vapes 5K',emoji:'💀',stock:28},
+  {id:'p2',brand:'Waka',name:'Waka 10K',emoji:'🌊',stock:14},
+  {id:'p3',brand:'Elf Bar',name:'Elf Bar BC3000',emoji:'🌿',stock:37},
+  {id:'p4',brand:'Lost Mary',name:'Lost Mary OM5000',emoji:'🌸',stock:3},
+  {id:'p5',brand:'iJoy',name:'iJoy 30K',emoji:'⚡',stock:0},
+  {id:'p6',brand:'Waka',name:'Waka Duo 25K',emoji:'🔥',stock:10},
+  {id:'p7',brand:'V-Fly',name:'V-Fly 50K MX',emoji:'🚀',stock:5},
+  {id:'p8',brand:'Waka',name:'Waka 50K',emoji:'👑',stock:7},
+  {id:'p9',brand:'Bugatti',name:'Bugatti 7K',emoji:'🏎️',stock:19},
+  {id:'p10',brand:'Instabar',name:'Instabar 40K',emoji:'📱',stock:0},
+  {id:'p11',brand:'Solaris',name:'Solaris 15K',emoji:'☀️',stock:22},
+  {id:'p12',brand:'Lost Mary',name:'Lost Mary OS5000',emoji:'💫',stock:2},
+];
+
+const ADMIN_PEDIDOS = [
+  {id:1,nombre:'Carlos M.',tel:'5512345678',zona:'Centro',hora:'10:45',cloud:'Vapor',tipo:'local',prods:['Waka 10K — Blue Razz ×2','Death Row 5K — Watermelon ×1'],total:540,entrega:0,status:'camino'},
+  {id:2,nombre:'Sofía R.',tel:'5598765432',zona:'Norte',hora:'11:00',cloud:'La Niebla',tipo:'rep',prods:['iJoy 30K — Cool Mint ×1','Elf Bar BC3000 — Mango ×2'],total:400,entrega:200,status:'pendiente'},
+  {id:3,nombre:'Daniela V.',tel:'5523456789',zona:'Sur',hora:'11:30',cloud:'Storm Cloud',tipo:'local',prods:['V-Fly 50K MX — Blue Razz ×1'],total:350,entrega:0,status:'entregado'},
+  {id:4,nombre:'Miguel A.',tel:'5587654321',zona:'Centro',hora:'11:30',cloud:'Vapor',tipo:'local',prods:['Waka Duo 25K — Tropical ×1','Bugatti 7K — Mint ×2'],total:540,entrega:0,status:'pendiente'},
+  {id:5,nombre:'Valeria K.',tel:'5511223344',zona:'Oriente',hora:'12:00',cloud:'El Smog',tipo:'rep',prods:['Lost Mary OM5000 — Peach ×3'],total:360,entrega:200,status:'diez'},
+];
+
+let FRANJAS = [
+  {time:'10:30–11:30',slots:8,active:true},{time:'11:30–12:30',slots:10,active:true},
+  {time:'12:30–13:30',slots:10,active:true},{time:'13:30–14:30',slots:8,active:true},
+  {time:'14:30–15:30',slots:6,active:true},{time:'15:30–16:30',slots:4,active:false},
+  {time:'16:30–17:00',slots:2,active:false},
+];
+
+/* ═══════════════════════════════════════
+   STATE
+═══════════════════════════════════════ */
+let MODO     = 'menudeo';
+let brandOn  = 'Todos';
+let carrito  = [];
+let pActual  = null;
+let saborOn  = null;
+let qty      = 1;
+let orders   = 0;
+let coins    = 0;
+let repAlias = '';
+let zonaOn   = 'Todos';
+
+/* ═══════════════════════════════════════
+   INV (localStorage)
+═══════════════════════════════════════ */
+function getInv(){
+  const s=localStorage.getItem('mhclub_inv');
+  if(s) return JSON.parse(s);
+  const inv={};
+  PRODS.forEach(p=>{inv[p.id]={};p.sabores.forEach(sb=>{inv[p.id][sb.n]=sb.s;});});
+  localStorage.setItem('mhclub_inv',JSON.stringify(inv));
+  return inv;
+}
+function saveInv(){localStorage.setItem('mhclub_inv',JSON.stringify(INV));}
+let INV=getInv();
+const stk=(pid,sab)=>INV[pid]?.[sab]??0;
+const stkTot=pid=>Object.values(INV[pid]||{}).reduce((a,b)=>a+b,0);
+const stkSt=n=>n===0?'out':n<=3?'low':'ok';
+
+/* ═══════════════════════════════════════
+   SCREEN ROUTER
+═══════════════════════════════════════ */
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+/* ═══════════════════════════════════════
+   GATE
+═══════════════════════════════════════ */
+function enterTienda(m){
+  MODO=m;
+  document.getElementById('s-gate').classList.add('exit');
+  setTimeout(()=>{showScreen('s-tienda');initTienda();},680);
+}
+
+function openPinOverlay(type){
+  const ov=document.getElementById('pin-overlay');
+  const box=document.getElementById('pin-box');
+  const cnt=document.getElementById('pin-content');
+  ov.classList.add('open');
+
+  if(type==='mayoreo'){
+    box.className='pin-box mayoreo';
+    cnt.innerHTML=`<div class="pin-title yellow">Acceso Mayoreo</div>
+    <div class="pin-sub">Ingresa tu clave de distribuidor</div>
+    <input class="pin-field" type="password" id="pi-clave" placeholder="••••••••" maxlength="12">
+    <button class="pin-cta yellow" onclick="doPinMayoreo()">ENTRAR AL MAYOREO →</button>
+    <div class="pin-err" id="pi-err">Clave incorrecta. Contacta a Mr. Humo.</div>`;
+    setTimeout(()=>document.getElementById('pi-clave')?.focus(),300);
+    document.getElementById('pi-clave').addEventListener('keypress',e=>{if(e.key==='Enter')doPinMayoreo();});
+  } else if(type==='ops'){
+    box.className='pin-box admin';
+    cnt.innerHTML=`<div class="pin-title yellow">Panel Operativo</div>
+    <div class="pin-sub">Selecciona tu rol</div>
+    <div class="ops-chooser">
+      <div class="ops-card admin-c" onclick="selectOpsRole('admin')">
+        <span class="ops-icon">👑</span>
+        <div class="ops-info"><div class="ops-name">El Mero Humo</div><div class="ops-desc">Panel admin completo · Dueño</div></div>
+      </div>
+      <div class="ops-card rep-c" onclick="selectOpsRole('rep')">
+        <span class="ops-icon">🛵</span>
+        <div class="ops-info"><div class="ops-name">Los Clouds</div><div class="ops-desc">Panel repartidor · Turno activo</div></div>
+      </div>
+    </div>`;
+  } else if(type==='admin-pin'){
+    box.className='pin-box admin';
+    cnt.innerHTML=`<div class="pin-title yellow">Acceso Admin</div>
+    <div class="pin-sub">Clave del Mero Humo</div>
+    <input class="pin-field" type="password" id="pi-clave" placeholder="••••••••">
+    <button class="pin-cta yellow" onclick="doPinAdmin()">ENTRAR AL PANEL →</button>
+    <div class="pin-err" id="pi-err">Clave incorrecta.</div>`;
+    setTimeout(()=>document.getElementById('pi-clave')?.focus(),300);
+    document.getElementById('pi-clave').addEventListener('keypress',e=>{if(e.key==='Enter')doPinAdmin();});
+  } else if(type==='rep-pin'){
+    box.className='pin-box repartidor';
+    cnt.innerHTML=`<div class="pin-title green">Turno Repartidor</div>
+    <div class="pin-sub">Ingresa tu alias y clave de operación</div>
+    <input class="pin-field green-focus" type="text" id="pi-alias" placeholder="Tu alias (ej: Vapor, La Niebla…)" autocomplete="off">
+    <input class="pin-field green-focus" type="password" id="pi-clave" placeholder="Clave de acceso">
+    <button class="pin-cta green" onclick="doPinRep()">ENTRAR AL TURNO →</button>
+    <div class="pin-err" id="pi-err">Verifica tu alias y clave.</div>`;
+    setTimeout(()=>document.getElementById('pi-alias')?.focus(),300);
+    document.getElementById('pi-clave').addEventListener('keypress',e=>{if(e.key==='Enter')doPinRep();});
+  }
+}
+
+function closePinOverlay(){
+  document.getElementById('pin-overlay').classList.remove('open');
+}
+
+function doPinMayoreo(){
+  const v=document.getElementById('pi-clave').value;
+  if(v===CLAVE_MAY){closePinOverlay();enterTienda('mayoreo');}
+  else{document.getElementById('pi-err').style.display='block';document.getElementById('pi-clave').value='';}
+}
+
+function selectOpsRole(role){
+  closePinOverlay();
+  setTimeout(()=>openPinOverlay(role+'-pin'),320);
+}
+
+function doPinAdmin(){
+  const v=document.getElementById('pi-clave').value;
+  if(v===CLAVE_OPS){closePinOverlay();showScreen('s-admin');initAdmin();}
+  else{document.getElementById('pi-err').style.display='block';}
+}
+
+function doPinRep(){
+  const a=document.getElementById('pi-alias').value.trim();
+  const c=document.getElementById('pi-clave').value;
+  if(!a||c!==CLAVE_OPS){document.getElementById('pi-err').style.display='block';return;}
+  repAlias=a;
+  closePinOverlay();
+  showScreen('s-rep');
+  initRep();
+}
+
+function exitToGate(){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active','exit'));
+  document.getElementById('s-gate').classList.add('active');
+  document.getElementById('s-gate').style.transform='';
+}
+
+/* ═══════════════════════════════════════
+   TIENDA INIT
+═══════════════════════════════════════ */
+function initTienda(){
+  applyModo();
+  renderBrands();
+  renderGrid();
+  updateProfile();
+  startClock('t-clk');
+}
+
+function applyModo(){
+  const my=MODO==='mayoreo';
+  const badge=document.getElementById('t-mode-badge');
+  badge.className=`mode-badge ${my?'my':'m'}`;
+  badge.textContent=my?'MAYOREO':'MENUDEO';
+  const ticker=document.getElementById('t-ticker');
+  ticker.className=`ticker ${my?'my-mode':''}`;
+  const txt=my
+    ?'📦 MAYOREO — MR. HUMO CLUB ★ PRECIOS EXCLUSIVOS DISTRIBUIDORES ★ REAL · RÁPIDO · DISCRETO ★ PIDE ANTES 10AM ★'
+    :'🛒 MR. HUMO CLUB ★ PIDE ANTES DE LAS 10 AM ★ ENTREGA HOY ★ HIGH VOLTAGE ⚡ ★ LA FAMILIA SABE LLEGAR ★';
+  document.getElementById('t-tk1').textContent=txt;
+  document.getElementById('t-tk2').textContent=txt;
+}
+
+function switchTiendaTab(id){
+  document.querySelectorAll('.tpg').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('[id^="tbn-"]').forEach(b=>b.classList.remove('on'));
+  document.getElementById(`tpg-${id}`).classList.add('active');
+  document.getElementById(`tbn-${id}`).classList.add('on');
+  if(id==='wa'){openWA();setTimeout(()=>switchTiendaTab('cat'),200);}
+}
+
+function openWA(){window.open(`https://wa.me/${WA}?text=${encodeURIComponent('¡Hola! Quiero hacer un pedido en Mr. Humo Club 🛒')}`,'_blank');}
+
+/* BRANDS */
+const ALL_BRANDS=['Todos',...[...new Set(PRODS.map(p=>p.brand))]];
+function renderBrands(){
+  document.getElementById('t-brands').innerHTML=ALL_BRANDS.map(b=>`
+    <div class="bchip ${b===brandOn?'on '+MODO:''}" onclick="setBrand('${b}')">${b}</div>`).join('');
+}
+function setBrand(b){brandOn=b;renderBrands();renderGrid();}
+
+/* GRID */
+function renderGrid(){
+  const q=document.getElementById('t-srch').value.toLowerCase().trim();
+  const list=PRODS.filter(p=>{
+    const mb=brandOn==='Todos'||p.brand===brandOn;
+    const mq=!q||p.name.toLowerCase().includes(q)||p.brand.toLowerCase().includes(q)||p.puffs.includes(q);
+    return mb&&mq;
+  });
+  const g=document.getElementById('t-grid');
+  if(!list.length){g.innerHTML=`<div style="grid-column:1/-1;padding:40px;text-align:center;color:var(--dim);font-size:12px;">Sin resultados</div>`;return;}
+  g.innerHTML=list.map((p,i)=>{
+    const tot=stkTot(p.id);
+    const st=stkSt(tot);
+    const pr=p.precio[MODO];
+    const bdg=tot===0?'out':p.badge;
+    const my=MODO==='mayoreo';
+    return `<div class="pc" style="animation-delay:${i*.045}s" onclick="openSheet('${p.id}')">
+      <div class="pc-img" style="background:linear-gradient(135deg,${p.cols[0]},${p.cols[1]})">
+        ${bdg?`<div class="pc-bdg ${bdg}">${bdg==='drop'?'DROP 🔥':bdg==='new'?'NUEVO ★':'AGOTADO'}</div>`:''}
+        ${p.emoji}
+        <div class="stkbar ${st}"></div>
+      </div>
+      <div class="pc-body">
+        <div class="pc-brand">${p.brand}</div>
+        <div class="pc-name">${p.name}</div>
+        <div class="pc-puffs">${p.puffs} puffs</div>
+        <div class="pc-plbl">Precio ${MODO}</div>
+        <div class="pc-price">$${pr}<span style="font-size:10px;color:var(--dim);"> MXN</span></div>
+        <button class="pc-add ${tot===0?'dis':my?'my':'m'}"
+          onclick="event.stopPropagation();${tot>0?`openSheet('${p.id}')`:''}" ${tot===0?'disabled':''}>
+          ${tot>0?'+ Agregar':'Agotado'}
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* SHEET */
+function openSheet(pid){
+  pActual=PRODS.find(p=>p.id===pid);saborOn=null;qty=1;
+  renderSheet();document.getElementById('sheet').classList.add('open');
+}
+function closeSheet(){document.getElementById('sheet').classList.remove('open');}
+function renderSheet(){
+  const p=pActual;const my=MODO==='mayoreo';
+  const sabs=p.sabores.map(s=>{
+    const n=stk(p.id,s.n);const st=stkSt(n);const on=saborOn===s.n;
+    return `<div class="sch ${on?'on '+MODO:''} ${n===0?'out':''}" onclick="${n>0?`selSabor('${s.n.replace(/'/g,"\\'")}')`:''}">${s.n}<span class="stki ${st}">${n===0?'✕':n+'u'}</span></div>`;
+  }).join('');
+  const av=saborOn?stk(p.id,saborOn):0;
+  document.getElementById('sh-pan').innerHTML=`
+    <div class="sh-handle"></div>
+    <div class="sh-hero" style="background:linear-gradient(135deg,${p.cols[0]},${p.cols[1]})">
+      <button class="sh-x" onclick="closeSheet()">✕</button>
+      <span style="font-size:64px">${p.emoji}</span>
+    </div>
+    <div class="sh-body">
+      <div class="sh-br ${my?'my':'m'}">${p.brand}</div>
+      <div class="sh-nm">${p.name}</div>
+      <div class="sh-pf">${p.puffs} puffs</div>
+      <div class="price-dual">
+        <div class="pd ${MODO==='menudeo'?'act m':''}"><div class="pd-lbl">Menudeo</div><div class="pd-val">$${p.precio.menudeo}</div></div>
+        <div class="pd ${MODO==='mayoreo'?'act my':''}"><div class="pd-lbl">Mayoreo</div><div class="pd-val">$${p.precio.mayoreo}</div></div>
+      </div>
+      <div class="sec-lbl">Elige sabor</div>
+      <div class="sabores">${sabs}</div>
+      ${saborOn?`<div class="sec-lbl">Cantidad</div>
+      <div class="qty-row">
+        <button class="qb" onclick="chgQty(-1)">−</button>
+        <div class="qn">${qty}</div>
+        <button class="qb" onclick="chgQty(1)">+</button>
+        <span class="q-av">${av} disponibles</span>
+      </div>`:`<div style="font-size:11px;color:var(--dim);margin-bottom:13px;">👆 Selecciona un sabor para continuar</div>`}
+      <button class="sh-cta ${my?'my':'m'}" ${!saborOn||av===0?'disabled':''} onclick="addToCart()">
+        🛒 AGREGAR AL CARRITO
+      </button>
+    </div>`;
+}
+function selSabor(n){saborOn=n;qty=1;renderSheet();}
+function chgQty(d){qty=Math.max(1,Math.min(stk(pActual.id,saborOn),qty+d));renderSheet();}
+function addToCart(){
+  if(!saborOn)return;
+  const pr=pActual.precio[MODO];
+  const ex=carrito.find(i=>i.pid===pActual.id&&i.sab===saborOn);
+  if(ex){ex.qty=Math.min(stk(pActual.id,saborOn),ex.qty+qty);}
+  else{carrito.push({pid:pActual.id,nm:pActual.name,em:pActual.emoji,sab:saborOn,qty,pr});}
+  updCartBadge();closeSheet();
+  showToast(`✅ ${pActual.name} — ${saborOn}`);
+}
+
+/* CART */
+function openCart(){renderCart();document.getElementById('cart-panel').classList.add('open');}
+function closeCart(){document.getElementById('cart-panel').classList.remove('open');}
+function renderCart(){
+  const cl=document.getElementById('cp-list');
+  if(!carrito.length){cl.innerHTML=`<div class="cp-empty">Tu carrito está vacío 🛒</div>`;updCartTotal();return;}
+  cl.innerHTML=carrito.map((it,i)=>`
+    <div class="ci"><div class="ci-em">${it.em}</div>
+    <div class="ci-inf"><div class="ci-nm">${it.nm}</div><div class="ci-sb">${it.sab} · ×${it.qty}</div><div class="ci-pr">$${it.pr*it.qty} MXN</div></div>
+    <button class="ci-rm" onclick="rmItem(${i})">✕</button></div>`).join('');
+  updCartTotal();
+}
+function rmItem(i){carrito.splice(i,1);updCartBadge();renderCart();}
+function updCartTotal(){document.getElementById('cp-total').textContent=`$${carrito.reduce((a,i)=>a+i.pr*i.qty,0)} MXN`;}
+function updCartBadge(){const n=carrito.reduce((a,i)=>a+i.qty,0);const el=document.getElementById('cart-cnt');el.textContent=n;el.style.display=n>0?'flex':'none';}
+function checkout(){
+  if(!carrito.length)return;
+  const lines=carrito.map(i=>`• ${i.nm} — ${i.sab} ×${i.qty} = $${i.pr*i.qty} MXN`).join('\n');
+  const total=carrito.reduce((a,i)=>a+i.pr*i.qty,0);
+  const msg=`🛍️ PEDIDO — MR. HUMO CLUB\n━━━━━━━━━━\n${lines}\n━━━━━━━━━━\n💰 TOTAL: $${total} MXN\nTipo: ${MODO==='menudeo'?'🛍️ MENUDEO':'📦 MAYOREO'}\nPago en efectivo al recibir.`;
+  carrito.forEach(it=>{if(INV[it.pid]?.[it.sab]!==undefined)INV[it.pid][it.sab]=Math.max(0,INV[it.pid][it.sab]-it.qty);});
+  saveInv();orders++;coins+=10;updateProfile();
+  window.open(`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`,'_blank');
+  carrito=[];updCartBadge();closeCart();renderGrid();
+  showToast('🚀 Pedido enviado por WhatsApp');
+}
+
+function updateProfile(){
+  const my=MODO==='mayoreo';
+  document.getElementById('t-pav').textContent=my?'📦':'🛍️';
+  document.getElementById('t-pav').style.background=my?'var(--yellow)':'var(--blue)';
+  document.getElementById('t-pnm').textContent=my?'Distribuidor Club':'Club Member';
+  document.getElementById('t-pmo').textContent=my?'MAYOREO':'MENUDEO';
+  document.getElementById('t-pm2').textContent=my?'Mayoreo':'Menudeo';
+  document.getElementById('t-porders').textContent=orders;
+  document.getElementById('t-pcoins').textContent=`${coins} ★`;
+}
+
+/* ═══════════════════════════════════════
+   ADMIN INIT
+═══════════════════════════════════════ */
+function initAdmin(){
+  renderAdminInv();renderAdminPedidos();renderFranjas();
+  startClock('a-clk');startClock('a-clk2');
+}
+function goAdminTab(id){
+  document.querySelectorAll('.atab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.at').forEach(b=>b.classList.remove('on'));
+  document.getElementById(`atab-${id}`).classList.add('active');
+  document.getElementById(`at-${id}`).classList.add('on');
+}
+function renderAdminInv(){
+  const ok=ADMIN_INV.filter(p=>stkSt(p.stock)==='ok').length;
+  const low=ADMIN_INV.filter(p=>stkSt(p.stock)==='low').length;
+  const out=ADMIN_INV.filter(p=>stkSt(p.stock)==='out').length;
+  document.getElementById('a-inv-ok').textContent=ok;
+  document.getElementById('a-inv-low').textContent=low;
+  document.getElementById('a-inv-out').textContent=out;
+  document.getElementById('a-inv-list').innerHTML=ADMIN_INV.map(p=>{
+    const st=stkSt(p.stock);
+    return `<div class="inv-row">
+      <div class="inv-em">${p.emoji}</div>
+      <div class="inv-info">
+        <div class="inv-br">${p.brand}</div>
+        <div class="inv-nm">${p.name}</div>
+        <div style="display:flex;align-items:center;gap:6px;margin-top:3px;"><span class="sbadge ${st}">${st==='ok'?'OK':st==='low'?'BAJO':'AGOTADO'}</span></div>
+        <div class="inv-sbar ${st}" style="width:${Math.min(100,p.stock*4)}%;"></div>
+      </div>
+      <div class="inv-ctrl">
+        <button class="inv-b" onclick="adjAdminStock('${p.id}',-1)">−</button>
+        <div class="inv-q">${p.stock}</div>
+        <button class="inv-b" onclick="adjAdminStock('${p.id}',1)">+</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function adjAdminStock(id,d){
+  const p=ADMIN_INV.find(x=>x.id===id);if(!p)return;
+  p.stock=Math.max(0,p.stock+d);renderAdminInv();
+  showToast(`📦 ${p.name} → ${p.stock} u.`);
+}
+function renderAdminPedidos(){
+  const total=ADMIN_PEDIDOS.length;
+  const done=ADMIN_PEDIDOS.filter(p=>p.status==='entregado').length;
+  const cash=ADMIN_PEDIDOS.filter(p=>p.status==='entregado').reduce((a,p)=>a+p.total+p.entrega,0);
+  document.getElementById('a-ped-total').textContent=total;
+  document.getElementById('a-ped-done').textContent=done;
+  document.getElementById('a-ped-cash').textContent=`$${cash}`;
+  const stLbl={pendiente:'⏳ Pendiente',camino:'🛵 En camino',diez:'⚡ A 10 min',entregado:'✅ Entregado'};
+  const stCol={pendiente:'var(--yellow)',camino:'var(--blue2)',diez:'var(--pink)',entregado:'var(--green)'};
+  document.getElementById('a-ped-list').innerHTML=ADMIN_PEDIDOS.map(p=>`
+    <div class="aped ${p.status==='entregado'?'done':''}">
+      <div class="aped-hd">
+        <div><div class="aped-nm">${p.nombre}</div>
+        <div class="aped-meta">⏰${p.hora} · 📍${p.zona} · 🛵${p.cloud}</div>
+        <div style="margin-top:5px;font-size:8px;font-weight:700;color:${stCol[p.status]};letter-spacing:.08em;text-transform:uppercase;">${stLbl[p.status]}</div></div>
+        <div class="aped-total">$${p.total+p.entrega}</div>
+      </div>
+      <div class="aped-prods">${p.prods.map(pr=>`<div>${pr}</div>`).join('')}</div>
+      <div class="aped-acts">
+        <button class="aa go" onclick="adminAccion(${p.id},'camino')">🛵 Go</button>
+        <button class="aa ten" onclick="adminAccion(${p.id},'diez')">⚡ 10min</button>
+        <button class="aa ok" onclick="adminAccion(${p.id},'listo')">✅ OK</button>
+        <button class="aa wa" onclick="adminWA('${p.tel}','${p.nombre}')">💬 WA</button>
+      </div>
+    </div>`).join('');
+}
+function adminAccion(id,tipo){
+  const p=ADMIN_PEDIDOS.find(x=>x.id===id);if(!p)return;
+  const t=p.total+p.entrega;
+  const msgs={camino:`🛵 ¡Tu pedido está en camino! Hola ${p.nombre}, ya salió. Pago en efectivo 💰`,diez:`⚡ Llega en ~10 min. Ten listo: $${t} MXN 💰`,listo:`✅ ¡Pedido entregado! Gracias ${p.nombre} 🌬️ — Mr. Humo Club`};
+  if(tipo==='listo')p.status='entregado';else if(tipo==='camino')p.status='camino';else p.status='diez';
+  renderAdminPedidos();
+  window.open(`https://wa.me/52${p.tel}?text=${encodeURIComponent(msgs[tipo])}`,'_blank');
+  showToast(`✅ ${p.nombre} notificado`);
+}
+function adminWA(tel,nombre){window.open(`https://wa.me/52${tel}?text=${encodeURIComponent(`👑 Mr. Humo Club — Hola ${nombre} 🤙`)}`,'_blank');}
+function renderFranjas(){
+  document.getElementById('a-franjas').innerHTML=FRANJAS.map((f,i)=>`
+    <div class="franja">
+      <div><div class="fr-time">${f.time}</div><div class="fr-info">${f.slots} slots</div></div>
+      <div class="tog-wrap">
+        <span class="tog-lbl ${f.active?'on':'off'}">${f.active?'ACTIVA':'CERRADA'}</span>
+        <button class="tog ${f.active?'on':'off'}" onclick="toggleFranja(${i})"></button>
+      </div>
+    </div>`).join('');
+}
+function toggleFranja(i){FRANJAS[i].active=!FRANJAS[i].active;renderFranjas();showToast(`⏰ ${FRANJAS[i].time} — ${FRANJAS[i].active?'Activada':'Cerrada'}`);}
+function nfMass(tipo){
+  const msgs={camino:'🛵 ¡Tu pedido de Mr. Humo Club está en camino! Pago en efectivo 💰',diez:'⚡ ¡Tu pedido llega en ~10 minutos! Ten listo el pago 💰'};
+  window.open(`https://wa.me/${WA}?text=${encodeURIComponent('[MASIVO]\n'+msgs[tipo])}`,'_blank');
+  showToast(`📢 Notificación masiva enviada`);
+}
+function nfResumen(){
+  const done=ADMIN_PEDIDOS.filter(p=>p.status==='entregado').length;
+  const cash=ADMIN_PEDIDOS.filter(p=>p.status==='entregado').reduce((a,p)=>a+p.total+p.entrega,0);
+  const out=ADMIN_INV.filter(p=>stkSt(p.stock)==='out').map(p=>p.name).join(', ')||'Ninguno';
+  const msg=`📊 RESUMEN DEL DÍA — MR. HUMO CLUB\n━━━━━━━━━━\n📦 Total pedidos: ${ADMIN_PEDIDOS.length}\n✅ Entregados: ${done}\n⏳ Pendientes: ${ADMIN_PEDIDOS.length-done}\n💰 Efectivo: $${cash} MXN\n⛔ Agotados: ${out}\n━━━━━━━━━━\nGenerado ⚡`;
+  window.open(`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`,'_blank');
+  showToast('📊 Resumen generado');
+}
+function nfClouds(){window.open(`https://wa.me/${WA}?text=${encodeURIComponent('👑 El Mero Humo → Los Clouds: Atención al equipo. Reportar novedad ⚡')}`,'_blank');showToast('👥 Mensaje a Los Clouds');}
+
+/* ═══════════════════════════════════════
+   REPARTIDOR INIT
+═══════════════════════════════════════ */
+let REP_PEDIDOS=[];
+function loadRepPedidos(){
+  const s=localStorage.getItem('mh_rep_v2');const today=new Date().toDateString();
+  const saved=s?JSON.parse(s):null;
+  if(saved&&saved.date===today)return saved.data;
+  const fresh={date:today,data:[
+    {id:1,nombre:'Carlos M.',tel:'5512345678',zona:'Centro',hora:'10:45',tipo:'local',prods:[{n:'Waka 10K — Blue Razz',qty:2,pr:230},{n:'Death Row 5K — Watermelon',qty:1,pr:80}],total:540,entrega:0,status:'pendiente'},
+    {id:2,nombre:'Sofía R.',tel:'5598765432',zona:'Norte',hora:'11:00',tipo:'rep',prods:[{n:'iJoy 30K — Cool Mint',qty:1,pr:200},{n:'Elf Bar BC3000 — Mango',qty:2,pr:100}],total:400,entrega:200,status:'pendiente'},
+    {id:3,nombre:'Daniela V.',tel:'5523456789',zona:'Sur',hora:'11:30',tipo:'local',prods:[{n:'V-Fly 50K — Blue Razz',qty:1,pr:350}],total:350,entrega:0,status:'pendiente'},
+    {id:4,nombre:'Miguel A.',tel:'5587654321',zona:'Centro',hora:'11:30',tipo:'local',prods:[{n:'Waka Duo 25K — Tropical',qty:1,pr:300}],total:300,entrega:0,status:'pendiente'},
+    {id:5,nombre:'Valeria K.',tel:'5511223344',zona:'Oriente',hora:'12:00',tipo:'rep',prods:[{n:'Lost Mary OM5000 — Peach',qty:3,pr:120}],total:360,entrega:200,status:'pendiente'},
+  ]};
+  localStorage.setItem('mh_rep_v2',JSON.stringify(fresh));
+  return fresh.data;
+}
+function saveRepPedidos(){localStorage.setItem('mh_rep_v2',JSON.stringify({date:new Date().toDateString(),data:REP_PEDIDOS}));}
+
+function initRep(){
+  document.getElementById('r-alias-pill').textContent=`🛵 ${repAlias}`;
+  REP_PEDIDOS=loadRepPedidos();
+  renderRepAll();
+  startClock('r-clk');startClock('r-clk2');
+}
+function renderRepAll(){renderRepStats();renderRepPedidos();}
+function renderRepStats(){
+  const total=REP_PEDIDOS.length;const done=REP_PEDIDOS.filter(p=>p.status==='entregado').length;
+  document.getElementById('r-total').textContent=total;
+  document.getElementById('r-done').textContent=done;
+  document.getElementById('r-pend').textContent=total-done;
+}
+function setZone(z,el){
+  zonaOn=z;
+  document.querySelectorAll('.zone').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');renderRepPedidos();
+}
+function renderRepPedidos(){
+  const list=REP_PEDIDOS.filter(p=>zonaOn==='Todos'||p.zona===zonaOn);
+  const wrap=document.getElementById('r-pedidos');
+  if(!list.length){wrap.innerHTML=`<div style="padding:40px;text-align:center;color:var(--dim);font-size:12px;">Sin pedidos en esta zona 🌫️</div>`;return;}
+  const stLbl={pendiente:`<span class="rbdg pend">⏳ Pendiente</span>`,camino:`<span class="rbdg go">🛵 En camino</span>`,diez:`<span class="rbdg ten">⚡ A 10 min</span>`,entregado:`<span class="rbdg done2">✅ Entregado</span>`};
+  wrap.innerHTML=list.map(p=>`
+    <div class="rped ${p.status==='entregado'?'done':''}" id="rp-${p.id}">
+      <div class="rped-hd">
+        <div class="rped-info">
+          <div class="rped-nm">${p.nombre}</div>
+          <div class="rped-hora">⏰ ${p.hora}</div>
+          <div class="rped-bdgs">
+            <span class="rbdg zona">📍 ${p.zona}</span>
+            <span class="rbdg ${p.tipo==='local'?'local':'rep'}">${p.tipo==='local'?'📍 Local':'🚚 República'}</span>
+            ${stLbl[p.status]}
+          </div>
+        </div>
+        <a class="rped-tel" href="tel:${p.tel}">📞</a>
+      </div>
+      <div class="rped-prods">${p.prods.map(pr=>`<div class="rped-prod"><span>${pr.n}</span><span>×${pr.qty} · $${pr.pr*pr.qty}</span></div>`).join('')}</div>
+      <div class="rped-total">
+        <div class="rpt-lbl">Cobrar en efectivo${p.entrega>0?` + $${p.entrega} envío`:''}</div>
+        <div class="rpt-v">$${p.total+p.entrega} <span style="font-size:11px;color:var(--dim)">MXN</span></div>
+      </div>
+      <div class="rped-acts">
+        <button class="ra go" onclick="repAccion(${p.id},'camino')" ${p.status==='entregado'?'disabled':''}>🛵 Camino</button>
+        <button class="ra ten" onclick="repAccion(${p.id},'diez')" ${p.status==='entregado'?'disabled':''}>⚡ 10 min</button>
+        <button class="ra done" onclick="repAccion(${p.id},'listo')" ${p.status==='entregado'?'disabled':''}>✅ Listo</button>
+      </div>
+      <div class="rped-extras">
+        <button class="re" onclick="repWA('${p.tel}','${p.nombre}')">💬 WhatsApp</button>
+        <button class="re" onclick="toggleObs(${p.id})">📝 Observación</button>
+      </div>
+      <div class="obs-wrap" id="obs-${p.id}">
+        <textarea class="obs-inp" id="obsI-${p.id}" rows="2" placeholder="Mensaje para el cliente…"></textarea>
+        <button class="obs-send" onclick="sendObs(${p.id},'${p.tel}','${p.nombre}')">Enviar →</button>
+      </div>
+    </div>`).join('');
+}
+function repAccion(id,tipo){
+  const p=REP_PEDIDOS.find(x=>x.id===id);if(!p)return;
+  const t=p.total+p.entrega;
+  const msgs={
+    camino:`🛵 ¡Tu pedido está en camino! Hola ${p.nombre}, ya salió hacia tu zona.\n\n${repAlias} de Mr. Humo Club 🌬️\nPago en efectivo al recibir 💰`,
+    diez:`⚡ ¡Tu pedido llega en ~10 minutos!\nTen listo el pago: $${t} MXN 💰\n\n${repAlias} · Mr. Humo Club`,
+    listo:`✅ ¡Pedido entregado!\nGracias por tu preferencia ${p.nombre} 🌬️\n— Mr. Humo Club\n\n¡Nos vemos en el próximo drop! ⚡`,
+  };
+  if(tipo==='listo')p.status='entregado';else if(tipo==='camino')p.status='camino';else p.status='diez';
+  saveRepPedidos();renderRepAll();
+  window.open(`https://wa.me/52${p.tel}?text=${encodeURIComponent(msgs[tipo])}`,'_blank');
+  showToast(`${tipo==='listo'?'✅':'🛵'} ${p.nombre} notificado`);
+}
+function repWA(tel,nombre){window.open(`https://wa.me/52${tel}?text=${encodeURIComponent(`🛵 Mr. Humo Club / Hola ${nombre}, soy ${repAlias}. ¿Todo listo para la entrega? 🤙`)}`,'_blank');}
+function toggleObs(id){const el=document.getElementById(`obs-${id}`);el.classList.toggle('open');if(el.classList.contains('open'))document.getElementById(`obsI-${id}`).focus();}
+function sendObs(id,tel,nombre){
+  const txt=document.getElementById(`obsI-${id}`).value.trim();
+  if(!txt){showToast('Escribe un mensaje primero');return;}
+  const msg=`🛵 Mr. Humo Club\nHola ${nombre}, mensaje de tu repartidor ${repAlias}:\n📝 ${txt}`;
+  window.open(`https://wa.me/52${tel}?text=${encodeURIComponent(msg)}`,'_blank');
+  document.getElementById(`obsI-${id}`).value='';
+  document.getElementById(`obs-${id}`).classList.remove('open');
+  showToast('📝 Mensaje enviado');
+}
+function repContactDueno(){window.open(`https://wa.me/${WA}?text=${encodeURIComponent(`🛵 [${repAlias}] Contactando desde el panel. En turno activo.`)}`,'_blank');}
+function repEndShift(){
+  const done=REP_PEDIDOS.filter(p=>p.status==='entregado').length;
+  const cash=REP_PEDIDOS.filter(p=>p.status==='entregado').reduce((a,p)=>a+p.total+p.entrega,0);
+  const msg=`🏁 FIN DE TURNO — ${repAlias}\n━━━━━━━━━━\n📦 Total: ${REP_PEDIDOS.length}\n✅ Entregados: ${done}\n⏳ Pendientes: ${REP_PEDIDOS.length-done}\n💰 Efectivo: $${cash} MXN\n━━━━━━━━━━\nMr. Humo Club ⚡`;
+  window.open(`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`,'_blank');
+  showToast('📊 Resumen enviado');
+}
+
+/* ═══════════════════════════════════════
+   UTILS
+═══════════════════════════════════════ */
+function startClock(id){
+  const tick=()=>{const el=document.getElementById(id);if(el)el.textContent=new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit',second:'2-digit'});};
+  tick();setInterval(tick,1000);
+}
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2600);
+}
+</script>
+</body>
+</html>
