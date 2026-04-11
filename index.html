@@ -1322,14 +1322,80 @@ function showToast(msg){
   t.textContent=msg;t.classList.add('show');
   setTimeout(()=>t.classList.remove('show'),2600);
 }
-</script>
-   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
-  const { createClient } = supabase
-  const client = createClient(
-    'https://jyvzpkuknzapmgkpzpgx.supabase.co',
-    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp5dnpwa3VrbnphcG1na3B6cGd4Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc3NTg1NDE5MCwiZXhwIjoyMDkxNDMwMTkwfQ.WSUF_rB7jqqQS2_tCsVCO27h-JlC9X-UfSlQ2ksSTP4'
-  )
+const SUPABASE_URL = 'https://jyvzpkuknzapmgkpzpgx.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp5dnpwa3VrbnphcG1na3B6cGd4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU4NTQxOTAsImV4cCI6MjA5MTQzMDE5MH0.7BrLPSzCsmbxSqWyd-70HyRcDuQqy-zoZlvQ1NukCGA';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// CARGAR PRODUCTOS DESDE SUPABASE
+async function cargarProductos() {
+  const { data, error } = await sb.from('productos').select('*');
+  if (error) { console.warn('Productos locales en uso'); return; }
+  if (data && data.length > 0) {
+    data.forEach(prod => {
+      const local = ADMIN_INV.find(p => p.name === prod.nombre);
+      if (local) local.stock = prod.stock;
+      const localProd = PRODS.find(p => p.name === prod.nombre);
+      if (localProd) {
+        const sabores = localProd.sabores;
+        sabores.forEach(s => {
+          INV[localProd.id] = INV[localProd.id] || {};
+          INV[localProd.id][s.n] = Math.floor(prod.stock / sabores.length);
+        });
+      }
+    });
+    renderGrid();
+    console.log('✅ Productos desde Supabase:', data.length);
+  }
+}
+
+// GUARDAR PEDIDO EN SUPABASE
+async function guardarPedido(pedido) {
+  const { error } = await sb.from('pedidos').insert([{
+    total: pedido.total,
+    estado: 'pendiente',
+    productos: pedido.productos
+  }]);
+  if (error) console.warn('Error pedido:', error.message);
+  else console.log('✅ Pedido guardado');
+}
+
+// ACTUALIZAR STOCK EN SUPABASE
+async function actualizarStock(nombre, nuevoStock) {
+  const { error } = await sb.from('productos')
+    .update({ stock: nuevoStock })
+    .eq('nombre', nombre);
+  if (!error) console.log('✅ Stock actualizado:', nombre, nuevoStock);
+}
+
+// NOTIFICACIONES EN TIEMPO REAL (Admin)
+function escucharPedidos() {
+  sb.channel('pedidos').on('postgres_changes', {
+    event: 'INSERT', schema: 'public', table: 'pedidos'
+  }, (payload) => {
+    showToast('🛒 ¡Nuevo pedido!');
+    console.log('Nuevo pedido:', payload.new);
+  }).subscribe();
+}
+
+// HOOK EN CHECKOUT
+const _checkout = window.checkout;
+window.checkout = async function() {
+  if (carrito.length === 0) return;
+  const total = carrito.reduce((s, i) => s + i.precio * i.qty, 0);
+  const prods = carrito.map(i => ${i.name} x${i.qty});
+  await guardarPedido({ total, productos: prods });
+  if (_checkout) _checkout();
+};
+
+// INICIAR
+document.addEventListener('DOMContentLoaded', async () => {
+  await cargarProductos();
+  escucharPedidos();
+  console.log('🚀 Mr. Humo + Supabase listo');
+});
 </script>
 </body>
 </html>
